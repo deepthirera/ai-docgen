@@ -1,20 +1,32 @@
-"""Console script for ai_docgen."""
+import asyncio
+from typing import Optional
 
 import typer
 from rich.console import Console
-
-from ai_docgen import utils
 
 app = typer.Typer()
 console = Console()
 
 
 @app.command()
-def main() -> None:
-    """Console script for ai_docgen."""
-    console.print("Replace this message by putting your code into ai_docgen.cli.main")
-    console.print("See Typer documentation at https://typer.tiangolo.com/")
-    utils.do_something_useful()
+def main(
+    thread_id: Optional[str] = typer.Option(
+        None, "--thread-id", help="Resume an existing session by its thread ID."
+    ),
+) -> None:
+    """AI documentation generation assistant."""
+    from ai_docgen.agent import DocGenerationAgent
+    from ai_docgen.console import ConsoleApp
+
+    import os
+    cwd = os.getcwd()
+    agent = DocGenerationAgent(cwd=cwd)
+    chat = ConsoleApp(
+        agent=agent,
+        thread_id=thread_id,
+        resumed=thread_id is not None,
+    )
+    asyncio.run(chat.run())
 
 
 if __name__ == "__main__":

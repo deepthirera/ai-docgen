@@ -30,6 +30,9 @@ coverage.xml
 .envrc
 .venv
 
+# Aider
+.aider.tags.cache.v4
+
 # uv
 #   Generally recommended to include uv.lock in version control for
 #   reproducibility. Uncomment for libraries where you want consumers
