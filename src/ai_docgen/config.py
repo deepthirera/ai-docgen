@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     langsmith_project: str = "ai-docgen"
     langchain_tracing_v2: str = "false"
 
+
     # LLM defaults — override via env or GraphConfig at runtime
     provider: Provider = "anthropic"
     model: str = "claude-sonnet-4-6"
@@ -56,6 +57,19 @@ def get_llm(
         return ChatOllama(model=_model, temperature=_temp)
 
     raise ValueError(f"Unknown provider: {_provider}")
+
+
+def get_langsmith_handler(session_id: str):
+    s = get_settings()
+    if not s.langsmith_api_key:
+        return None
+    from langchain_core.tracers.langchain import LangChainTracer
+    from langsmith import Client
+    return LangChainTracer(
+        project_name=s.langsmith_project,
+        client=Client(api_key=s.langsmith_api_key),
+        tags=[f"session:{session_id}"],
+    )
 
 
 @dataclass

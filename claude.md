@@ -10,6 +10,7 @@ Built with LangGraph + Claude (Anthropic). Codebase understanding uses aider's R
 
 ## Parking lot (deferred)
 - `.docx` template inspection (Template Inspector) — skip for now, focus on `outline.yaml` flow only
+- Intermediate streaming / progress narration — use `get_stream_writer()` inside nodes + `graph.astream(stream_mode="custom")` in `DocGenerationAgent.astream()` + update `ConsoleApp` to iterate the stream and print status lines with Rich as they arrive. Token streaming not needed — structured output means node-level narration is the right granularity.
 
 ---
 
