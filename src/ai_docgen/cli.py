@@ -15,10 +15,25 @@ def main(
     ),
 ) -> None:
     """AI documentation generation assistant."""
+    import logging
+    import os
+    from rich.logging import RichHandler
     from ai_docgen.agent import DocGenerationAgent
     from ai_docgen.console import ConsoleApp
+    from ai_docgen.config import get_settings
 
-    import os
+    settings = get_settings()
+    if settings.langsmith_api_key:
+        os.environ.setdefault("LANGSMITH_API_KEY", settings.langsmith_api_key)
+        os.environ.setdefault("LANGSMITH_PROJECT", settings.langsmith_project)
+        os.environ.setdefault("LANGCHAIN_TRACING_V2", settings.langchain_tracing_v2)
+
+    logging.basicConfig(
+        level=logging.WARNING,
+        handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
+    )
+    logging.getLogger("ai_docgen").setLevel(logging.DEBUG)
+
     cwd = os.getcwd()
     agent = DocGenerationAgent(cwd=cwd)
     chat = ConsoleApp(

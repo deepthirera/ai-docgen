@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 # Working directory created inside the user's project root
@@ -26,6 +27,19 @@ def get_work_dir(cwd: str | Path) -> Path:
     return Path(cwd) / AI_DOCGEN_WORK_DIR
 
 
-def outline_path(cwd: str | Path) -> Path:
-    """Absolute path to outline.yaml for the given project root."""
-    return get_work_dir(cwd) / OUTLINE_FILE
+def _slugify(title: str) -> str:
+    slug = re.sub(r"\.md$", "", title.lower().strip())
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    slug = re.sub(r"[\s_]+", "-", slug)
+    return slug.strip("-")
+
+
+def outline_path(cwd: str | Path, doc_title: str = "") -> Path:
+    """Absolute path to the outline YAML for the given project root and document title."""
+    work_dir = get_work_dir(cwd)
+    if doc_title:
+        return work_dir / f"{_slugify(doc_title)}.yaml"
+    return work_dir / OUTLINE_FILE
+
+def intermediate_path(cwd: str | Path, doc_title: str) -> Path:
+    return get_work_dir(cwd) / INTERMEDIATE_DIR / f"{_slugify(doc_title)}.md"

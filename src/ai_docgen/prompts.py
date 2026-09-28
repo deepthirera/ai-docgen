@@ -15,7 +15,7 @@ your response must only be an indexing summary. Documentation generation is hand
 """
 
 METADATA_EXTRACTION_PROMPT = (
-    "Extract the document title and description from the user's request.\n\n"
+    "Extract the document title, description, and length constraint from the user's request.\n\n"
     "Rules for doc_title:\n"
     "- Derive the filename from the documentation TYPE the user is requesting.\n"
     "- Examples: 'functional documentation' → 'functional-documentation.md', "
@@ -26,7 +26,11 @@ METADATA_EXTRACTION_PROMPT = (
     "- If no document type is mentioned, use 'documentation.md'.\n\n"
     "Rules for doc_description:\n"
     "- Restate what the user wants documented in one sentence.\n"
-    "- Do not embellish, interpret, or change the meaning.\n"
+    "- Do not embellish, interpret, or change the meaning.\n\n"
+    "Rules for length_constraint:\n"
+    "- Extract any explicit length or page count from the user's request.\n"
+    "- Examples: 'one pager' → 'one pager', '2 pages' → '2 pages', 'brief' → 'brief'.\n"
+    "- If no length is mentioned, return an empty string.\n"
 )
 
 OUTLINE_GENERATION_PROMPT = """
@@ -40,6 +44,8 @@ Rules:
   Always include `diagram_type` when diagram is true.
 - Number headings sequentially: "1. Overview", "2. Auth Flow", etc.
 - Use kebab-case for section `id`.
+- Respect the length_constraint if provided: 'one pager' → maximum 3 short sections with concise
+  descriptions; '2 pages' → maximum 5 sections; empty → no section count limit.
 
 Example output:
 
